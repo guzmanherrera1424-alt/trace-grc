@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String @id @default(uuid())
+  email     String @unique
+  password  String
+  role      String @default("AUDITOR")
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+}
+
+model Audit {
+  id        String   @id @default(uuid())
+  title     String
+  createdAt DateTime @default(now())
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  risks     Risk[]
+}
+model Risk {
+  id        String   @id @default(uuid())
+  title     String
+  level     String
+  auditId   String
+  audit     Audit    @relation(fields: [auditId], references: [id])
+  createdAt DateTime @default(now())
+  controls  Control[]
+}
+model Control {
+  id        String   @id @default(uuid())
+  title     String
+  riskId    String
+  risk      Risk     @relation(fields: [riskId], references: [id])
+  createdAt DateTime @default(now())
+}
+model Company {
+  id    String  @id @default(uuid())
+  name  String
+  users User[]
+  audits Audit[]
+}
